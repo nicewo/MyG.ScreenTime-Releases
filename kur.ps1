@@ -19,14 +19,11 @@
         $users = @(Get-LocalUser | Where-Object { $_.Enabled })
         $std = @($users | Where-Object { $admins -notcontains $_.SID.Value })
         if ($admins.Count -and $std.Count -eq 1) { $UserName = $std[0].Name }
+        elseif ($users.Count -eq 1) { $UserName = $users[0].Name }
         else {
-            for ($i = 0; $i -lt $users.Count; $i++) {
-                $tip = if ($admins -contains $users[$i].SID.Value) { ' (yonetici)' } else { '' }
-                Write-Host ('{0}) {1}{2}' -f ($i + 1), $users[$i].Name, $tip)
-            }
-            $n = 0
-            while ($n -lt 1 -or $n -gt $users.Count) { $n = (Read-Host 'Cocugun hesabinin numarasi') -as [int] }
-            $UserName = $users[$n - 1].Name
+            # Birden fazla hesap varsa: su an ekranda oturumu acik olan
+            $UserName = "$((Get-CimInstance Win32_ComputerSystem).UserName)".Split('\')[-1]
+            if (-not $UserName) { $UserName = $env:USERNAME }
         }
         $UserName = "$env:COMPUTERNAME\$UserName"
     }
