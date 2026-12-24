@@ -16,7 +16,8 @@
     if (-not $UserName) {
         $admins = @()
         try { $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544' | ForEach-Object { $_.SID.Value }) } catch { }
-        $users = @(Get-LocalUser | Where-Object { $_.Enabled })
+        # Konuk (Guest) ve Windows'un kendi hesaplari cocugun hesabi sayilmaz
+        $users = @(Get-LocalUser | Where-Object { $_.Enabled -and $_.SID.Value -notmatch '-50[134]$' })
         $std = @($users | Where-Object { $admins -notcontains $_.SID.Value })
         if ($admins.Count -and $std.Count -eq 1) { $UserName = $std[0].Name }
         elseif ($users.Count -eq 1) { $UserName = $users[0].Name }
